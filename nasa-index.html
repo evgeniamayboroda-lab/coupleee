@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>индекс архива nasa</title>
+</head>
+<body style="font-family:system-ui,sans-serif;padding:20px;max-width:600px;margin:auto">
+<h2>индекс архива nasa</h2>
+<p>нажмите кнопку и не закрывайте вкладку. процесс займёт около получаса.</p>
+<button id="go" style="padding:10px 16px;font:inherit;cursor:pointer">запустить</button>
+<p id="log" style="color:#555"></p>
+<script>
+const log = m => document.getElementById('log').textContent = m;
+document.getElementById('go').onclick = async () => {
+  let total = 0;
+  for (let p = 1; p <= 150; p++) {
+    log(`страница ${p}…`);
+    try {
+      const r = await fetch(`/api/nasa-index?page=${p}`);
+      const j = await r.json();
+      if (!r.ok) { log(`ошибка на странице ${p}: ${j.error}`); return; }
+      total += j.saved;
+      if (j.articles === 0) { log(`готово. сохранено дней: ${total}`); return; }
+    } catch (e) { log(`ошибка на странице ${p}: ${e}`); return; }
+  }
+  log(`готово. сохранено дней: ${total}`);
+};
+</script>
+</body>
+</html>
