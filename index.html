@@ -274,7 +274,7 @@ function parseDate(s){
 function reduceNum(n){ while (n > 9 && ![11,22,33].includes(n)) n = String(n).split('').reduce((a,c)=>a+ +c,0); return n; }
 function lifePath(p){ return reduceNum([...`${p.d}${p.mo}${p.y}`].reduce((a,c)=>a+ +c,0)); }
 
-function homeHTML(){
+function nasaBlock(){   if (!S.nasa) return '<p class="sub">загружаем…</p>';   if (S.nasa.error || !S.nasa.image) return '<p class="sub">не удалось загрузить.</p>';   return `<img src="${esc(S.nasa.image)}" alt="" style="width:100%;border-radius:12px"><p><b>${esc(S.nasa.title)}</b></p><p class="sub">${esc(S.nasa.description||'')}</p><p><a href="${esc(S.nasa.url)}" target="_blank" rel="noopener">открыть на nasa.gov ↗</a></p>`; } async function loadNasa(){   if (S.nasaLoading || S.nasa) return;   S.nasaLoading = true;   try { const r = await fetch('/api/nasa-today'); S.nasa = await r.json(); }   catch(e) { S.nasa = { error: true }; }   S.nasaLoading = false;   render(); } function homeHTML(){
   const c = S.couple, info = daysInfo(), p = points();
   return `<section class="card center"><h2>вместе</h2>
     ${c.start_date ? `${clockHTML(info)}<div class="sub">с ${esc(c.start_date)}${c.start_time ? ' в ' + esc(c.start_time.slice(0,5)) : ' (отсчёт от полуночи)'}</div>` : `<p class="sub">укажите день, когда вы начали встречаться.</p>`}
@@ -282,7 +282,7 @@ function homeHTML(){
       <label>дата начала<input type="date" name="date" required value="${esc(c.start_date||'')}"></label>
       <label>время (необязательно)<input type="time" name="time" value="${esc((c.start_time||'').slice(0,5))}"></label>
       <button>сохранить</button></form></section>
-  <section class="card center"><h2>ваше растение</h2>${plantSVG(p)}
+  <section class="card center"><h2>сегодня на nasa.gov</h2>${nasaBlock()}</section>  <section class="card center"><h2>ваше растение</h2>${plantSVG(p)}
     <p><b>уровень ${stageOf(p)}</b> · ${p} общих моментов</p>
     <p class="sub">подарки, сделанные свидания, фильмы и повторённые фото помогают ему расти.</p></section>`;
 }
@@ -486,7 +486,7 @@ function render(){
       <div class="sub">код пары: <b>${esc(S.couple.code)}</b> · <button class="ghost" data-act="signout">выйти</button></div></header>
     <nav>${TABS.map(([k,l]) => `<button data-tab="${k}" class="${S.tab===k?'on':''}">${l}</button>`).join('')}</nav>
     <main>${tabHTML()}</main>`;
-  updateCounter();
+  updateCounter();   if (S.tab === 'home' && !S.nasa) loadNasa();
 }
 
 /* ===== events ===== */
