@@ -102,8 +102,8 @@ function refresh(){ if(isEditing()){ S.pending=true; return; } render(); }
 document.addEventListener('focusout', () => { if(S.pending){ S.pending=false; setTimeout(()=>{ if(!isEditing()) render(); }, 50); } });
 
 /* ===== people ===== */
-const me = () => S.members[S.user.id] || {};
-const partnerId = () => (S.couple?.memberIds || []).find(x => x !== S.user.id);
+const me = () => (S.user && S.members[S.user.id]) || {};
+const partnerId = () => (S.couple?.memberIds || []).find(x => x !== S.user?.id);
 const partner = () => S.members[partnerId()] || {};
 const nameOf = id => id === S.user?.id ? (me().name || 'ты') : (S.members[id]?.name || 'партнёр');
 const partnerLabel = () => me().call_partner || partner().name || 'партнёр';
@@ -532,12 +532,12 @@ document.addEventListener('submit', async e => {
     if (kind === 'create') {
       const { data, error } = await sb.rpc('create_couple', { p_name: me().name || S.user.user_metadata?.name || 'ты' });
       if (error) throw error;
-      await refreshAll(); subscribe(); return;
+      await refreshAll(); if (S.couple) subscribe(); return;
     }
     if (kind === 'join') {
       const { error } = await sb.rpc('join_couple', { p_code: val('code'), p_name: me().name || S.user.user_metadata?.name || 'ты' });
       if (error) throw error;
-      await refreshAll(); subscribe(); return;
+      await refreshAll(); if (S.couple) subscribe(); return;
     }
     if (kind === 'when') { document.querySelector('#whenOut').innerHTML = await whenResult(val('date')); return; }
     if (kind === 'start') {
