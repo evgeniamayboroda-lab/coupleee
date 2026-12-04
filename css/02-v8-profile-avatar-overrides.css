@@ -1,0 +1,62 @@
+
+.avatar-field{display:grid;gap:10px}
+.avatar-field > span{display:block;font-size:12px;color:#5f7566}
+.avatar-picker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.avatar-option{display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 8px;background:linear-gradient(180deg,#fffdfa,#f1f5ec);border:1px solid #9fb09e;box-shadow:inset 1px 1px #fff,2px 3px 0 #6f8a7230;cursor:pointer;transition:transform .12s ease,border-color .12s ease,box-shadow .12s ease;min-width:0}
+.avatar-option:hover{transform:translateY(-1px);border-color:#c28fad}
+.avatar-option input{position:absolute;opacity:0;pointer-events:none}
+.avatar-option img{width:72px;height:72px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 2px 2px rgba(0,0,0,.12))}
+.avatar-option b{font-size:11px;line-height:1.2;text-align:center;color:#556c5c;font-weight:600}
+.avatar-option small{font-size:10px;color:#8a6b80;text-align:center;line-height:1.2}
+.avatar-option.active{border-color:#bc84a1;background:linear-gradient(180deg,#fff7fb,#f1e4eb 48%,#e8f0e4);box-shadow:0 0 0 2px #f0dce7 inset,2px 3px 0 #916d7a25}
+.avatar-option.hidden-by-gender{display:none}
+.profile-saved .profile-top{align-items:flex-start;gap:18px;position:relative}
+.profile-avatar-badge{width:86px;height:86px;flex:0 0 86px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffef9,#f2e5ec 58%,#d8e3d3);border:1px solid #aab9a8;display:grid;place-items:center;box-shadow:inset 1px 1px #fff,3px 4px 0 #6f866e28;overflow:hidden}
+.profile-avatar-badge img{width:72px;height:72px;object-fit:contain;image-rendering:pixelated}
+.profile-top-copy{display:grid;gap:4px;min-width:0}
+.profile-saved-grid{position:relative}
+.profile-avatar-stand{position:absolute;right:6px;top:-12px;width:150px;max-width:32%;aspect-ratio:1/1;display:grid;place-items:end center;pointer-events:none;z-index:3}
+.profile-avatar-stand:before{content:'';position:absolute;inset:10px 0 0 0;background:radial-gradient(ellipse at center,#fff9f8 0%,#f3dfe8 55%,transparent 78%);filter:blur(2px)}
+.profile-avatar-stand img{position:relative;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 6px 10px rgba(86,111,94,.18))}
+.profile-id-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.profile-saved .identity-window .big-note{font-size:30px}
+.profile-saved .save-window{overflow:visible}
+.profile-saved .save-body{position:relative;z-index:2}
+.profile-birthline{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.profile-birthline span{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;background:#f7faf3;border:1px solid #b5c4b2;color:#58705f;font-size:11px}
+.profile-birthline span b{font-weight:600;color:#8e6882}
+.monitor-shell{margin:12px 0 14px}
+.monitor-topbar{padding:5px 10px;background:linear-gradient(90deg,#809a81,#b3c3b0);border:1px solid #8ea18d;border-bottom:0;color:#fff;font-size:10px;letter-spacing:.12em;text-shadow:0 1px #627562;border-radius:8px 8px 0 0}
+.monitor-frame{padding:12px 12px 10px;background:linear-gradient(180deg,#e2ece1,#afc0b0);border:1px solid #8ea18d;border-top-color:#f8fcf5;box-shadow:inset 0 0 0 2px rgba(255,255,255,.4)}
+.monitor-base{height:18px;display:grid;place-items:center}.monitor-base span{display:block;width:88px;height:12px;border-radius:0 0 18px 18px;background:linear-gradient(180deg,#c9d6c9,#8fa58f);border:1px solid #8ea18d;border-top:0}
+.monitor-since{margin-top:8px;text-align:center;font-size:11px;color:#5e7462}
+.counter-panel .clock{margin:0}
+.astro-panel{background:linear-gradient(150deg,#fff9fb,#edf4e9 58%,#dee6dc)!important}
+.astro-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}
+.astro-person{padding:12px;border:1px solid #adc0ad;background:#fcfcf8;box-shadow:inset 1px 1px #fff}
+.astro-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
+.astro-result{display:grid;gap:12px}
+.astro-hero{padding:14px;border:1px solid #b8c8b4;background:linear-gradient(135deg,#fdf8fb,#edf3e9)}
+.astro-hero h3{margin:0 0 8px;color:#8b6581}
+.astro-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.astro-card{padding:12px;border:1px solid #b4c3b1;background:#fffdfa;box-shadow:inset 1px 1px #fff}
+.astro-card h4{margin:0 0 7px;color:#5a725f;font-size:14px}
+.astro-card p{margin:0 0 6px;font-size:13px;line-height:1.55;color:#485b4c}
+.astro-bullets{margin:0;padding-left:18px;color:#4b6050;font-size:13px;line-height:1.55}
+.astro-bullets li+li{margin-top:4px}
+.astro-pair-score{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.astro-pill{padding:10px;border:1px solid #b8c7b7;background:#f7faf4;text-align:center}
+.astro-pill b{display:block;font:italic 24px/1 var(--display);color:#98697f}
+.profile-panel .profile-window{width:100%;margin-left:0;max-width:none}
+.profile-panel .profile-window:nth-child(even){margin-left:0}
+.profile-form-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;align-items:start}
+.profile-panel .profile-actions{display:flex;gap:10px;flex-wrap:wrap}
+.profile-top .profile-monogram.profile-avatar-mini{padding:0;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 35% 30%,#fffef9,#f2e5ec 58%,#d8e3d3)}
+.profile-top .profile-monogram.profile-avatar-mini img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.profile-window .profile-mini{background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;image-rendering:pixelated}
+.wcard .wish-meta{align-items:flex-end}
+.wcard .wname{padding-right:72px}
+.app-shell[data-section=profile] .page-heading,.app-shell[data-section=matrix] .page-heading,.app-shell[data-section=wishes] .page-heading,.app-shell[data-section=diary] .page-heading{background:radial-gradient(ellipse at 24% 28%,#fffefb,transparent 54%),linear-gradient(130deg,#f5e6ee,#dde9d9 72%,#c9d7c6)!important}
+.app-shell[data-section=profile] .scene-cabinet .pixel-sprite,.app-shell[data-section=profile] .scene-cabinet .scrap-image,.app-shell[data-section=profile] .scene-cabinet .paper-note,.app-shell[data-section=wishes] .scene-cabinet .pixel-sprite,.app-shell[data-section=diary] .scene-cabinet .pixel-sprite,.app-shell[data-section=matrix] .scene-cabinet .pixel-sprite{opacity:1!important;filter:drop-shadow(0 3px 8px rgba(0,0,0,.08))}
+@media (max-width:900px){.profile-form-grid,.astro-columns{grid-template-columns:1fr}.avatar-picker{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-avatar-stand{position:relative;right:auto;top:auto;max-width:140px;width:140px;margin:0 auto 8px}.profile-id-grid,.astro-pair-score{grid-template-columns:1fr}.profile-saved .profile-top{flex-direction:column;align-items:flex-start}}
+@media (max-width:700px){.avatar-option img{width:60px;height:60px}.profile-avatar-badge{width:76px;height:76px;flex-basis:76px}.profile-avatar-badge img{width:64px;height:64px}.profile-saved .identity-window .big-note{font-size:26px}}

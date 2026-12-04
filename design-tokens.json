@@ -1,0 +1,13 @@
+{
+  "pink": "#eed4e2",
+  "rose": "#b47691",
+  "green": "#6c8875",
+  "dark": "#384e43",
+  "ink": "#394c43",
+  "paper": "#fffaf8",
+  "line": "#9cae9e",
+  "display": "Georgia,'Times New Roman',serif",
+  "body": "Arial,Helvetica,sans-serif",
+  "dots": "radial-gradient(circle,#fff9 1px,transparent 1.45px)",
+  "chrome": "linear-gradient(#fdfefb 0%,#eff4eb 11%,#9daf9e 48%,#e6ede2 51%,#b4c1b0 83%,#738a78 100%)"
+}

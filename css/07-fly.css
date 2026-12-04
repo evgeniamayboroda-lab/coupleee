@@ -1,0 +1,56 @@
+/* ===== interlinked v15 · скорость и плавность. Цвета, шрифты и расположение не меняются. ===== */
+
+/* 1. Фон и зерно: раньше два слоя на весь экран смешивались с содержимым на каждом кадре прокрутки.
+      Теперь это обычные неподвижные слои — выглядят так же, прокрутка не тормозит. */
+html:not(.il-auth) body{background-attachment:scroll!important;background-image:none!important;background-color:transparent!important}
+html:not(.il-auth){background:#f6e4ee}
+html:not(.il-auth):before{content:'';position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:radial-gradient(ellipse at 18% 8%,#fdf6fb 0%,transparent 45%),radial-gradient(ellipse at 83% 44%,#799c82 0%,transparent 46%),linear-gradient(160deg,#f9e6f0,#c3d4bd 52%,#f4dce8)}
+body:before{mix-blend-mode:normal!important}
+body:after{mix-blend-mode:normal!important;opacity:1!important;background:url("../assets/graphics/grain.png") 0 0/180px 180px!important;transform:translateZ(0)}
+.compose-content{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* 2. Касания: мгновенный отклик, без серой вспышки и без задержки двойного тапа */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+a,button,summary,label,select,input,textarea,[data-tab],[data-act]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,summary,.top-tabs button,.collection-strip button{transition:transform .09s ease-out,opacity .12s ease-out}
+button:active,summary:active{transform:translateY(1px) scale(.985)}
+button:disabled{opacity:.65}
+.couple-code{cursor:pointer}
+
+/* 3. Декор не перехватывает нажатия (наклейка на карточке желания закрывала кнопку «удалить») */
+.scene-art,.scene-cabinet,.wcard:after,.diary-entry:after,.watch-card:after,.idea-card:after,.retro-controls,.profile-mini{pointer-events:none}
+.wcard .acts,.diary-entry .acts,.watch-card .acts,.idea-card .acts{position:relative;z-index:2}
+
+/* 4. Переходы */
+@keyframes fly-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes fly-new{from{opacity:0;transform:translateY(-10px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes fly-leave{to{opacity:0;transform:scale(.97)}}
+@keyframes fly-open{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+[data-fly-enter]{animation:fly-enter .22s cubic-bezier(.2,.8,.2,1) both}
+[data-fly-new]{animation:fly-new .26s cubic-bezier(.2,.8,.2,1) both}
+[data-fly-leave]{animation:fly-leave .18s ease-in forwards;pointer-events:none}
+details[open]>.compose-content,details.settings-disclosure[open]>form,details.pins[open]>.collage-all,details.desc[open]>.full{animation:fly-open .18s ease-out both}
+[data-key^="tmp-"]{opacity:.72}
+form[data-fly-busy]{pointer-events:none}
+
+/* 5. Фото: мягкое появление вместо мигания */
+.gallery img,.wimg img,.collage img,.collage-all img,.idea-photo,.keep-item img{opacity:0;transition:opacity .22s ease-out}
+.gallery img[data-fly-loaded],.wimg img[data-fly-loaded],.collage img[data-fly-loaded],.collage-all img[data-fly-loaded],.idea-photo[data-fly-loaded],.keep-item img[data-fly-loaded]{opacity:1}
+
+/* 6. Сообщения */
+#toast{bottom:calc(24px + env(safe-area-inset-bottom,0px));opacity:0;transform:translateY(10px);transition:opacity .2s ease-out,transform .2s ease-out;will-change:transform,opacity}
+#toast[data-fly-show]{opacity:1;transform:none}
+@media(max-width:600px){#toast{left:14px;right:14px;max-width:none;text-align:center}}
+
+/* 7. Режим приложения на экране «Домой» */
+@media(display-mode:standalone){
+  html{overscroll-behavior-y:none}
+  body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  input,textarea,select,.entry,.wname,.title,.big-note,.note-big,.movie-description,.couple-code,.wish-note,p{-webkit-user-select:text;user-select:text}
+}
+
+@media(prefers-reduced-motion:reduce){
+  [data-fly-enter],[data-fly-new],[data-fly-leave],details[open]>*{animation:none!important}
+  .gallery img,.wimg img,.collage img,.collage-all img,.idea-photo,.keep-item img{opacity:1;transition:none}
+}

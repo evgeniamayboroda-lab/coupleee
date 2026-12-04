@@ -1,0 +1,11 @@
+
+(function(){
+ function timeMask11(value){let d=String(value||'').replace(/[^0-9]/g,'').slice(0,4);return d.length>2?d.slice(0,2)+':'+d.slice(2):d;}
+ function normalizeTime11(value){let v=String(value||'').trim();if(/^\d:\d{2}$/.test(v))v='0'+v;return timeMask11(v);}
+ function validateTime11(el){let ok=!el.value||/^([01]\d|2[0-3]):[0-5]\d$/.test(el.value);el.setCustomValidity(ok?'':'введите время в формате чч:мм (например, 23:00)');return ok;}
+ function prepare11(root){root.querySelectorAll('.astro-person input[type=date],.profile-window input[type=date]').forEach(el=>{if(el.closest('.date11'))return;const wrap=document.createElement('span');wrap.className='date11';el.before(wrap);const face=document.createElement('span');face.className='date11-value';face.setAttribute('aria-hidden','true');wrap.append(face,el);function show(){const [y,m,d]=el.value.split('-');face.innerHTML=`<span>${d&&m&&y?d+'/'+m+'/'+y:'дд/мм/гггг'}</span><span class="date11-icon">▦</span>`;}show();el.addEventListener('input',show);el.addEventListener('change',show);wrap.addEventListener('click',()=>{try{el.showPicker?.()}catch(_){}});});root.querySelectorAll('.astro-person input[id^=at],.profile-window input[name=birth_time]').forEach(el=>{if(el.dataset.mask11)return;if(el.type==='time')el.type='text';el.dataset.mask11='1';el.inputMode='numeric';el.placeholder='чч:мм';el.maxLength=5;el.autocomplete='off';el.value=normalizeTime11(el.value);validateTime11(el);});}
+ document.addEventListener('input',e=>{const el=e.target;if(!el.matches?.('[data-mask11]'))return;let raw=el.value,caret=el.selectionStart??raw.length,n=raw.slice(0,caret).replace(/\D/g,'').length;let val=timeMask11(raw);if(raw!==val){el.value=val;let pos=n>2?n+1:n;try{el.setSelectionRange(pos,pos)}catch(_){}}validateTime11(el);},true);
+ document.addEventListener('blur',e=>{const el=e.target;if(el.matches?.('[data-mask11]'))validateTime11(el);},true);
+ document.addEventListener('click',e=>{if(!e.target.closest?.('.astro-tabs button'))return;const bad=[...document.querySelectorAll('.astro-person [data-mask11]')].find(el=>!validateTime11(el));if(bad){e.preventDefault();e.stopImmediatePropagation();bad.reportValidity();bad.focus();}},true);
+ const app=document.getElementById('app');const mo=new MutationObserver(()=>prepare11(app));mo.observe(app,{childList:true,subtree:true});prepare11(app);
+})();

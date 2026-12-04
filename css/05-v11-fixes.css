@@ -1,0 +1,20 @@
+
+#app,#app *,#app *::before,#app *::after,#toast{ text-transform:lowercase!important }
+#app input[type=password],#app input[type=email],#app input[type=url],#app input[name=link],#app input[name=code]{text-transform:none!important}
+.counter-panel{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;overflow:visible!important;text-align:center}
+.counter-panel::before,.counter-panel::after,.counter-panel .crt-bezel{display:none!important}
+.counter-panel .since{margin:0 0 10px;text-align:center;min-height:0;color:#4d6855}
+.counter-panel .settings-disclosure{text-align:left;margin:4px 5% 0;padding:8px 12px;background:#fbf8f3bd;border:1px dotted #9aac9a}
+.pc11{position:relative;width:100%;max-width:540px;margin:0 auto;aspect-ratio:340/292;isolation:isolate}
+.pc11-body{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(2px 5px 3px #4b615342)}
+.pc11-display{position:absolute;left:10.4%;top:13%;width:74.4%;height:53.5%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8%;color:#395b43;min-width:0}
+.pc11 .bitmap11{display:block;max-width:100%;height:auto;overflow:visible;flex-shrink:0}
+.pc11-kicker{width:37%}.pc11-title{width:76%}.pc11-clock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:95%;gap:5%;margin-top:3%}.pc11-unit{min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px}.pc11-unit b{display:block;width:95%;min-width:0}.pc11-unit b svg{width:100%;height:auto;max-height:clamp(13px,6vw,37px)}.pc11-unit span{display:block;width:100%}.pc11-unit span svg{width:100%;height:auto;max-height:12px}.pc11-love{width:5%;color:#a77894;margin-top:1%}
+.astro-grid,.astro-person,.astro-person label,.profile-window label{min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+.astro-person label,.profile-window label{display:block;width:100%}
+.astro-person input,.profile-window input{width:100%;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;margin-inline:0!important}
+.date11{position:relative;display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;overflow:hidden;border:1px solid #8da28f;border-radius:2px;background:#fafbf5;box-shadow:inset 0 1px 2px #768a7925;min-height:44px}
+.date11-value{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 10px;font:16px/1.25 var(--body);color:#42574a;pointer-events:none}.date11-icon{font-size:16px;color:#728e77}.date11:focus-within{outline:2px solid #bb88a5;outline-offset:1px}
+#app .date11 input[type=date]{position:absolute!important;inset:0!important;width:100%!important;min-width:0!important;max-width:100%!important;height:100%!important;margin:0!important;padding:0!important;border:0!important;opacity:0!important;cursor:pointer;appearance:none;-webkit-appearance:none;box-sizing:border-box!important}
+.date11 input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;cursor:pointer}.date11 input::-webkit-date-and-time-value{min-width:0;text-align:left}
+@media(max-width:760px){.astro-grid{grid-template-columns:minmax(0,1fr)!important}.pc11{max-width:390px}.counter-panel .since{font-size:11px}.date11-value{min-height:44px;box-sizing:border-box}.astro-person input{font-size:16px!important}}
