@@ -1,9 +1,9 @@
 /* interlinked: кеш оболочки сайта. Данные пары и фото сюда не попадают. */
-const VERSION = 'il-v15-1';
+const VERSION = 'il-v15-2';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest',
   'css/01-main.css', 'css/02-v8-profile-avatar-overrides.css', 'css/03-v9-css.css', 'css/04-v10-layout-fixes.css',
   'css/05-v11-fixes.css', 'css/06-v12-profile-only.css', 'css/07-fly.css',
-  'js/supabase-2.120.0.js', 'js/01-app.js', 'js/02-v8-profile-avatar-script.js', 'js/03-v11-inputs.js', 'js/04-fly.js'];
+  'js/supabase-2.120.0.js', 'js/01-app.js', 'js/02-v8-profile-avatar-script.js', 'js/03-v11-inputs.js', 'js/04-fly.js', 'js/05-astro-texts.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

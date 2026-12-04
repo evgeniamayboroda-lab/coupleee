@@ -7,7 +7,7 @@ html:not(.il-auth){background:#f6e4ee}
 html:not(.il-auth):before{content:'';position:fixed;inset:0;z-index:-2;pointer-events:none;
   background:radial-gradient(ellipse at 18% 8%,#fdf6fb 0%,transparent 45%),radial-gradient(ellipse at 83% 44%,#799c82 0%,transparent 46%),linear-gradient(160deg,#f9e6f0,#c3d4bd 52%,#f4dce8)}
 body:before{mix-blend-mode:normal!important}
-body:after{mix-blend-mode:normal!important;opacity:1!important;background:url("../assets/graphics/grain.png") 0 0/180px 180px!important;transform:translateZ(0)}
+body:after{display:none!important}
 .compose-content{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 
 /* 2. Касания: мгновенный отклик, без серой вспышки и без задержки двойного тапа */
@@ -54,3 +54,11 @@ form[data-fly-busy]{pointer-events:none}
   [data-fly-enter],[data-fly-new],[data-fly-leave],details[open]>*{animation:none!important}
   .gallery img,.wimg img,.collage img,.collage-all img,.idea-photo,.keep-item img{opacity:1;transition:none}
 }
+
+/* 8. Окно входа: кнопки ▫ × у правого края заголовка */
+.auth-form:before{content:'♡  interlinked.exe'!important}
+.auth-ctl{position:absolute;top:0;right:0;padding:8px 12px;color:#fff;font:12px Tahoma,sans-serif;letter-spacing:.35em;line-height:normal;pointer-events:none}
+
+/* 9. Звёздный архив: воздух между блоками текста */
+.astro-card p+h4{margin-top:13px}
+.astro-card p i{color:#886775}

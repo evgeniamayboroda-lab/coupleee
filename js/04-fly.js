@@ -87,33 +87,66 @@ signUrls = async function(paths){
   return changed;
 };
 
-/* ---------- загрузка данных ---------- */
+/* ---------- загрузка данных: как можно меньше обращений к серверу подряд ---------- */
 const sortDesc = list => list.sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
-loadAll = async function(){
-  const cid = S.couple.id;
-  const q = t => sb.from(t).select('*').eq('couple_id', cid).order('created_at', { ascending: false });
-  const [d, w, dt, rc, wt, pr] = await Promise.all([
-    q('diary_entries'), q('wishes'), q('date_ideas'), q('recreate_pics'), q('watch_items'),
-    sb.from('profiles').select('*').in('id', S.couple.memberIds)
+const sameIds = (a, b) => !!a && !!b && a.length === b.length && a.every(x => b.includes(x));
+async function loadEverything(){
+  const uid = S.user.id;
+  let cid = S.couple && S.couple.id;
+  const known = (S.couple && S.couple.memberIds) || null;
+  const memQ = sb.from('couple_members').select('couple_id').eq('user_id', uid).limit(1);
+  const q = (t, c) => sb.from(t).select('*').eq('couple_id', c).order('created_at', { ascending: false });
+  const batch = c => Promise.all([
+    sb.from('couples').select('*').eq('id', c).single(),
+    sb.from('couple_members').select('user_id').eq('couple_id', c),
+    q('diary_entries', c), q('wishes', c), q('date_ideas', c), q('recreate_pics', c), q('watch_items', c)
   ]);
-  const failed = [d, w, dt, rc, wt, pr].find(r => r.error);
+  const profQ = ids => sb.from('profiles').select('*').in('id', ids);
+  let mem, rest, prof = null;
+  if (cid) {
+    [mem, rest, prof] = await Promise.all([memQ, batch(cid), known && known.length ? profQ(known) : null]);
+    if (mem.error) throw mem.error;
+    if (!mem.data || !mem.data.length) { S.couple = null; return false; }
+    if (mem.data[0].couple_id !== cid) { S.couple = { id: mem.data[0].couple_id }; return loadEverything(); }
+  } else {
+    mem = await memQ;
+    if (mem.error) throw mem.error;
+    if (!mem.data || !mem.data.length) { S.couple = null; return false; }
+    cid = mem.data[0].couple_id;
+    rest = await batch(cid);
+  }
+  const failed = rest.find(r => r.error) || (prof && prof.error ? prof : null);
   if (failed) throw failed.error;
-  if (busy) return;                        // идёт своё действие — не затираем его результат
+  const [c, mm, d, w, dt, rc, wt] = rest;
+  const memberIds = (mm.data || []).map(x => x.user_id);
+  if (!prof || !sameIds(known, memberIds)) { prof = await profQ(memberIds); if (prof.error) throw prof.error; }
+  if (busy) return true;                   // идёт своё действие — не затираем его результат
   const temps = k => ((S.data || {})[k] || []).filter(x => String(x.id).startsWith('tmp-'));
+  S.couple = { ...c.data, memberIds };
   S.data = {
     diary: [...temps('diary'), ...(d.data || [])], wishes: [...temps('wishes'), ...(w.data || [])],
     dates: [...temps('dates'), ...(dt.data || [])], recreate: [...temps('recreate'), ...(rc.data || [])],
     watch: [...temps('watch'), ...(wt.data || [])]
   };
-  S.members = {}; (pr.data || []).forEach(p => S.members[p.id] = p);
+  S.members = {}; (prof.data || []).forEach(p => S.members[p.id] = p);
   lastLoad = Date.now();
   render(); saveSoon();
-  if (await signUrls(allPhotoPaths())) render();
+  signUrls(allPhotoPaths()).then(ch => { if (ch) render(); }).catch(() => {});
+  return true;
+}
+loadAll = async function(){ await loadEverything(); };
+loadCouple = async function(){
+  const r = await sb.from('couple_members').select('couple_id').eq('user_id', S.user.id).limit(1);
+  if (r.error) throw r.error;                       // сбой сети — не повод показывать экран «создать пару»
+  if (!r.data || !r.data.length) { S.couple = null; return; }
+  const cid = r.data[0].couple_id;
+  const [c, mm] = await Promise.all([sb.from('couples').select('*').eq('id', cid).single(), sb.from('couple_members').select('user_id').eq('couple_id', cid)]);
+  if (c.error) throw c.error; if (mm.error) throw mm.error;
+  S.couple = { ...c.data, memberIds: (mm.data || []).map(x => x.user_id) };
 };
 refreshAll = async function(){
-  await loadCouple();
-  if (!S.couple) { S.data = {}; render(); return; }
-  await loadAll();
+  const ok = await loadEverything();
+  if (!ok) { S.data = {}; render(); }
 };
 let reconcileT;
 function reconcileSoon(ms){
@@ -168,6 +201,7 @@ function hydrate(c){
   S.couple = c.couple; S.members = c.members || {}; S.data = c.data || {};
   Object.keys(c.urls || {}).forEach(p => { S.urls[p] = c.urls[p][0]; urlMeta[p] = c.urls[p][1]; });
 }
+const BOOT = LIVE.innerHTML;                // экран загрузки из index.html
 enter = async function(){
   if (S.entered) return;
   S.entered = true;
@@ -178,17 +212,20 @@ enter = async function(){
     render();
     try { subscribe(); } catch (e) {}
     try {
-      await loadCouple();
-      if (!S.couple) { dropCache(S.user.id); S.data = {}; render(); return; }
-      subscribe();
-      await loadAll();
+      const before = S.couple.id;
+      const ok = await loadEverything();
+      if (!ok) { dropCache(S.user.id); S.data = {}; render(); return; }
+      if (S.couple.id !== before) subscribe();
     } catch (e) { toast('показываем сохранённую копию. ' + ru(e)); }
     return;
   }
+  // первый вход на этом устройстве: сразу показываем экран загрузки, а не застывшую кнопку
+  document.documentElement.classList.remove('il-auth');
+  LIVE.innerHTML = BOOT; window.scrollTo(0, 0);
   try {
-    await sb.from('profiles').upsert({ id: S.user.id, name: (S.user.user_metadata && S.user.user_metadata.name) || '' }, { onConflict: 'id', ignoreDuplicates: true });
-    await loadCouple();
-    if (S.couple) { subscribe(); await loadAll(); } else render();
+    const ensure = sb.from('profiles').upsert({ id: S.user.id, name: (S.user.user_metadata && S.user.user_metadata.name) || '' }, { onConflict: 'id', ignoreDuplicates: true });
+    const [, ok] = await Promise.all([ensure, loadEverything()]);
+    if (ok) subscribe(); else render();
   } catch (e) {
     S.entered = false;
     LIVE.innerHTML = `<div class="loading-screen"><div class="boot-window"><div class="boot-title"><span>♡ interlinked.exe</span><span>▫ ×</span></div><div class="boot-body"><p class="boot-copy">${esc(ru(e))}</p><button data-act="retry-enter">попробовать ещё раз</button></div></div></div>`;
@@ -284,8 +321,9 @@ render = function(){
   morphChildren(LIVE, stage);
   if (inShell) {
     if (tabChanged && firstPaintDone && enterAnim) {
+      // анимируем только первые блоки раздела: длинная страница целиком в анимации тормозит телефон
       const sc = LIVE.querySelector('main .scene-content');
-      if (sc) { sc.removeAttribute('data-fly-enter'); void sc.offsetWidth; sc.setAttribute('data-fly-enter', ''); }
+      if (sc) Array.from(sc.children).slice(0, 4).forEach(el => { el.removeAttribute('data-fly-enter'); void el.offsetWidth; el.setAttribute('data-fly-enter', ''); });
     }
     lastTabPainted = S.tab; firstPaintDone = true;
   } else { lastTabPainted = null; firstPaintDone = false; }
@@ -311,12 +349,13 @@ document.addEventListener('error', imgDone, true);
 
 /* ---------- экран «проверьте почту» ---------- */
 const legacyAuthHTML = authHTML;
+const CTL = '<span class="auth-ctl" aria-hidden="true">▫ ×</span>';   // кнопки окна — у правого края
 authHTML = function(){
-  if (S.authMode !== 'sent') return legacyAuthHTML().replace('<form data-form="auth">', '<form data-form="auth" data-key="auth-' + S.authMode + '">');
+  if (S.authMode !== 'sent') return legacyAuthHTML().replace('<form data-form="auth">', '<form data-form="auth" data-key="auth-' + S.authMode + '">').replace('<section class="auth-form">', '<section class="auth-form">' + CTL);
   S.authMode = 'forgot';
   let html; try { html = legacyAuthHTML(); } finally { S.authMode = 'sent'; }
   const inner = `<h2>проверьте почту.</h2><p class="sub">мы отправили письмо на <b>${esc(S.authEmail || '')}</b>. откройте ссылку из письма, затем вернитесь сюда и войдите. если письма нет — загляните в «спам».</p><div class="seg"><button data-act="mode" data-m="in">назад ко входу</button></div><form data-form="resend" data-key="auth-sent"><button>отправить письмо ещё раз</button></form><div class="auth-note">для вас. для двоих. для всех маленьких вещей.</div>`;
-  return html.replace(/(<section class="auth-form">)[\s\S]*?(<\/section>)/, (_, a, b) => a + inner + b);
+  return html.replace(/(<section class="auth-form">)[\s\S]*?(<\/section>)/, (_, a, b) => a + CTL + inner + b);
 };
 
 /* ---------- разделы, кнопка «назад», свайп назад ---------- */
@@ -717,6 +756,7 @@ start().catch(err => { try { render(); } catch (e) {} toast(ru(err)); });
 document.addEventListener('touchstart', () => {}, { passive: true });   // чтобы нажатое состояние кнопок работало в Safari
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+  // с задержкой: сохранение копии сайта не должно мешать первым секундам работы
+  window.addEventListener('load', () => { setTimeout(() => navigator.serviceWorker.register('sw.js').catch(() => {}), 9000); });
 }
 })();
