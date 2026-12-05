@@ -80,7 +80,7 @@ async function signUrls(paths){
   return true;
 }
 const url = p => S.urls[p] || '';
-const imgTag = (p, style) => url(p) ? `<img src="${url(p)}" alt="" decoding="async" ${style?`style="${style}"`:''}>` : '';
+const imgTag = (p, style) => url(p) ? `<img src="${url(p)}" alt="" decoding="async" loading="lazy" ${style?`style="${style}"`:''}>` : '';
 async function compress(file){
   const img = new Image(), src = URL.createObjectURL(file);
   await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = src; });

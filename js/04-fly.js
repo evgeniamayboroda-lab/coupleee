@@ -14,6 +14,7 @@ const CACHE_VER = 'il:v15:';
 const URL_TTL = 7 * 24 * 3600;            // ссылки на фото подписываются на 7 дней
 const URL_FRESH_MS = 6 * 24 * 3600 * 1000; // и переиспользуются 6 дней
 let busy = 0;                              // сколько действий ещё подтверждается сервером
+let lastSnap = '';                         // снимок данных, которые последний раз пришли с сервера
 const pendingInserts = {};                 // таблица -> сколько своих вставок в пути
 const urlMeta = {};                        // путь -> время подписи (только для кеша)
 let lastLoad = 0, firstPaintDone = false, lastTabPainted = null, enterAnim = false;
@@ -59,7 +60,7 @@ function saveCache(){
     const clean = list => (list || []).filter(x => !String(x.id).startsWith('tmp-'));
     const data = {}; Object.keys(S.data || {}).forEach(k => data[k] = clean(S.data[k]));
     const urls = {}; Object.keys(S.urls).forEach(p => { if (urlMeta[p] && !String(S.urls[p]).startsWith('blob:')) urls[p] = [S.urls[p], urlMeta[p]]; });
-    localStorage.setItem(cacheKey(), JSON.stringify({ couple: S.couple, members: S.members, data, urls, tab: S.tab }));
+    localStorage.setItem(cacheKey(), JSON.stringify({ couple: S.couple, members: S.members, data, urls, tab: S.tab, snap: lastSnap }));
   } catch (e) { /* место закончилось — работаем без кеша */ }
 }
 function readCache(){
@@ -72,7 +73,10 @@ function readCache(){
 function dropCache(uid){
   try { Object.keys(localStorage).filter(k => k.startsWith(CACHE_VER) && (!uid || k === CACHE_VER + uid)).forEach(k => localStorage.removeItem(k)); } catch (e) {}
 }
-let saveT; const saveSoon = () => { clearTimeout(saveT); saveT = setTimeout(saveCache, 400); };
+let saveT;
+const persistSoon = () => { clearTimeout(saveT); saveT = setTimeout(saveCache, 400); };
+/* saveSoon зовётся после любого локального изменения данных: снимок «как на сервере» больше не действителен */
+const saveSoon = () => { lastSnap = ''; persistSoon(); };
 
 /* ---------- ссылки на фото: подписываем надолго и запоминаем ---------- */
 signUrls = async function(paths){
@@ -83,7 +87,7 @@ signUrls = async function(paths){
   if (error) return false;
   let changed = false;
   (data || []).forEach(d => { if (d && d.signedUrl) { S.urls[d.path] = d.signedUrl; urlMeta[d.path] = now; changed = true; } });
-  if (changed) saveSoon();
+  if (changed) persistSoon();
   return changed;
 };
 
@@ -121,6 +125,12 @@ async function loadEverything(){
   const memberIds = (mm.data || []).map(x => x.user_id);
   if (!prof || !sameIds(known, memberIds)) { prof = await profQ(memberIds); if (prof.error) throw prof.error; }
   if (busy) return true;                   // идёт своё действие — не затираем его результат
+  const snap = JSON.stringify([c.data, memberIds, d.data, w.data, dt.data, rc.data, wt.data, prof.data]);
+  lastLoad = Date.now();
+  if (snap === lastSnap && firstPaintDone) {  // на сервере то же, что на экране — ничего не перерисовываем
+    signUrls(allPhotoPaths()).then(ch => { if (ch) render(); }).catch(() => {});
+    return true;
+  }
   const temps = k => ((S.data || {})[k] || []).filter(x => String(x.id).startsWith('tmp-'));
   S.couple = { ...c.data, memberIds };
   S.data = {
@@ -129,8 +139,8 @@ async function loadEverything(){
     watch: [...temps('watch'), ...(wt.data || [])]
   };
   S.members = {}; (prof.data || []).forEach(p => S.members[p.id] = p);
-  lastLoad = Date.now();
   render(); saveSoon();
+  lastSnap = snap;                         // после saveSoon: экран и кеш теперь совпадают с сервером
   signUrls(allPhotoPaths()).then(ch => { if (ch) render(); }).catch(() => {});
   return true;
 }
@@ -200,6 +210,7 @@ subscribe = function(){
 function hydrate(c){
   S.couple = c.couple; S.members = c.members || {}; S.data = c.data || {};
   Object.keys(c.urls || {}).forEach(p => { S.urls[p] = c.urls[p][0]; urlMeta[p] = c.urls[p][1]; });
+  lastSnap = c.snap || '';
 }
 const BOOT = LIVE.innerHTML;                // экран загрузки из index.html
 enter = async function(){
@@ -208,8 +219,7 @@ enter = async function(){
   try { localStorage.setItem(CACHE_VER + 'last', S.user.id); } catch (e) {}
   const cached = readCache();
   if (cached) {
-    hydrate(cached);
-    render();
+    if (!firstPaintDone) { hydrate(cached); render(); }   // если копия уже на экране, второй раз не рисуем
     try { subscribe(); } catch (e) {}
     try {
       const before = S.couple.id;
@@ -320,21 +330,70 @@ render = function(){
   const tabChanged = inShell && lastTabPainted !== S.tab;
   morphChildren(LIVE, stage);
   if (inShell) {
-    if (tabChanged && firstPaintDone && enterAnim) {
-      // анимируем только первые блоки раздела: длинная страница целиком в анимации тормозит телефон
-      const sc = LIVE.querySelector('main .scene-content');
-      if (sc) Array.from(sc.children).slice(0, 4).forEach(el => { el.removeAttribute('data-fly-enter'); void el.offsetWidth; el.setAttribute('data-fly-enter', ''); });
+    const first = !firstPaintDone;
+    if (tabChanged) {
+      if (first) LIVE.removeAttribute('data-fly-dir');
+      if (first || enterAnim) playEnter();
+      watchLive();
     }
+    growCheck();
     lastTabPainted = S.tab; firstPaintDone = true;
-  } else { lastTabPainted = null; firstPaintDone = false; }
+  } else { lastTabPainted = null; firstPaintDone = false; lastSprite = null; }
   enterAnim = false;
   if (S.authEmail) { const em = LIVE.querySelector('form[data-form="auth"] input[name="email"]'); if (em && !em.value) em.value = S.authEmail; }
 };
+/* ---------- движение ---------- */
+const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+const ONE_SHOT = ['data-fly-new', 'data-fly-enter', 'data-fly-pop', 'data-fly-tick', 'data-fly-grow'];
 document.addEventListener('animationend', e => {
   const t = e.target; if (!t || !t.removeAttribute) return;
-  if (t.hasAttribute('data-fly-new')) t.removeAttribute('data-fly-new');
-  if (t.hasAttribute('data-fly-enter')) t.removeAttribute('data-fly-enter');
+  for (const a of ONE_SHOT) if (t.hasAttribute(a)) t.removeAttribute(a);
 }, true);
+const mark = (el, attr, step) => el.setAttribute(attr, String(step));   // номер шага = задержка, см. css
+function pulse(el, attr){
+  if (!el || calm()) return;
+  el.removeAttribute(attr); void el.offsetWidth; el.setAttribute(attr, '');
+}
+/* вход в раздел: наклейки «приклеиваются», блоки выезжают по очереди.
+   Анимируется только то, что видно на первых экранах: длинная страница целиком в анимации тормозит телефон. */
+function playEnter(){
+  if (calm()) return;
+  const main = LIVE.querySelector('main'); if (!main) return;
+  const limit = window.innerHeight * 1.3 + Math.max(0, -main.getBoundingClientRect().top);
+  const top0 = main.getBoundingClientRect().top;
+  Array.from(main.querySelectorAll('.scene-cabinet > *')).filter(el => el.offsetWidth > 1).forEach((el, i) => mark(el, 'data-fly-pop', Math.min(i, 7)));
+  const sc = main.querySelector('.scene-content'); if (!sc) return;
+  let n = 0;
+  for (const ch of Array.from(sc.children)) {
+    let group = [ch];
+    if (ch.classList.contains('home-grid')) group = Array.from(ch.children);
+    else { const cards = ch.querySelectorAll(':scope > article[data-key]'); if (cards.length) group = Array.from(cards).slice(0, 6); }
+    for (const el of group) {
+      if (el.getBoundingClientRect().top - top0 > limit || n >= 10) return;
+      mark(el, 'data-fly-enter', n); n++;
+    }
+  }
+}
+/* маленькие детали двигаются только пока они на экране */
+const liveIO = 'IntersectionObserver' in window
+  ? new IntersectionObserver(es => es.forEach(en => en.target.toggleAttribute('data-fly-live', en.isIntersecting)), { rootMargin: '40px' })
+  : null;
+function watchLive(){
+  if (!liveIO || calm()) return;
+  liveIO.disconnect();
+  LIVE.querySelectorAll('.masthead, .scene-cabinet, .plant-panel').forEach(el => liveIO.observe(el));
+}
+/* росток вырос — показываем это */
+let lastSprite = null;
+function growCheck(){
+  const img = LIVE.querySelector('img.garden-lily-sprite'); if (!img) return;
+  const src = img.getAttribute('src');
+  if (lastSprite && src !== lastSprite) {
+    pulse(img, 'data-fly-grow');
+    LIVE.querySelectorAll('.garden-stage-pill').forEach(p => pulse(p, 'data-fly-tick'));
+  }
+  lastSprite = src;
+}
 
 /* формы, в которых человек уже что-то набрал, при обновлении экрана не трогаем */
 const touch = e => { const f = e.target && e.target.closest && e.target.closest('form'); if (f) f.setAttribute('data-fly-touched', ''); };
@@ -364,6 +423,7 @@ const tabFromHash = () => { const m = /^#\/([a-z]+)$/.exec(location.hash); retur
 function showTab(t, how){
   if (!TAB_KEYS.includes(t)) t = 'home';
   const same = S.tab === t;
+  LIVE.setAttribute('data-fly-dir', TAB_KEYS.indexOf(t) >= TAB_KEYS.indexOf(S.tab) ? 'fwd' : 'back');
   S.tab = t;
   if (how === 'push' && !same) { try { history.pushState({ il: (history.state && history.state.il || 0) + 1 }, '', '#/' + t); } catch (e) {} }
   if (how === 'replace') { try { history.replaceState({ il: (history.state && history.state.il) || 0 }, '', '#/' + t); } catch (e) {} }
@@ -372,7 +432,7 @@ function showTab(t, how){
   if (!same) {
     const ws = LIVE.querySelector('.workspace');
     if (ws) { const top = ws.getBoundingClientRect().top + window.scrollY; if (window.scrollY > top) window.scrollTo(0, top); }
-    saveSoon();
+    persistSoon();
   }
 }
 window.addEventListener('popstate', () => { if (S.user && S.couple && !S.recovery) showTab(tabFromHash() || 'home'); });
@@ -439,6 +499,7 @@ document.addEventListener('click', async e => {
     const it = find(table, id); if (!it) return;
     const nv = b.dataset.val === 'true', old = it[field];
     it[field] = nv; render(); saveSoon();
+    pulse(LIVE.querySelector('[data-key="' + String(id).replace(/"/g, '') + '"]'), 'data-fly-tick');
     guarded(async () => {
       try {
         const { error } = await sb.from(table).update({ [field]: nv }).eq('id', id);
@@ -685,10 +746,11 @@ document.addEventListener('submit', async e => {
 document.addEventListener('click', e => {
   const s = e.target.closest && e.target.closest('details.compose > summary'); if (!s) return;
   const d = s.parentElement, c = d.querySelector('.compose-content');
-  if (!d.open || !c || !c.animate || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  if (!d.open || !c || !c.animate || calm()) return;
   e.preventDefault();
-  const a = c.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-6px)' }], { duration: 130, easing: 'ease-in' });
-  a.onfinish = a.oncancel = () => { d.open = false; };
+  if (d.__closing) return; d.__closing = true;
+  const a = c.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-8px) scale(.985)' }], { duration: 170, easing: 'cubic-bezier(.4,0,1,1)' });
+  a.onfinish = a.oncancel = () => { d.open = false; d.__closing = false; };
 });
 
 /* ---------- расчёт натальной карты подгружает таблицы только когда нужен ---------- */
