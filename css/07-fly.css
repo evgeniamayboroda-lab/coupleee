@@ -1,0 +1,141 @@
+/* ===== interlinked · скорость, отклик и движение. Цвета, шрифты и расположение дизайна не меняются. =====
+   Всё движение сделано через translate / scale / rotate / opacity: телефон считает их на видеокарте,
+   а повороты и сдвиги, заданные дизайном (transform), при этом остаются на месте. */
+
+:root{
+  --fly-spring:cubic-bezier(.32,.72,0,1);      /* плавный «айфоновский» выезд */
+  --fly-bounce:cubic-bezier(.34,1.45,.64,1);   /* мягкая пружинка с лёгким перелётом */
+  --fly-soft:cubic-bezier(.22,1,.36,1);        /* быстрое начало, долгое мягкое торможение */
+}
+
+/* 1. Фон: раньше слои на весь экран смешивались с содержимым на каждом кадре прокрутки */
+html:not(.il-auth) body{background-attachment:scroll!important;background-image:none!important;background-color:transparent!important}
+html:not(.il-auth){background:#f6e4ee}
+html:not(.il-auth):before{content:'';position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:radial-gradient(ellipse at 18% 8%,#fdf6fb 0%,transparent 45%),radial-gradient(ellipse at 83% 44%,#799c82 0%,transparent 46%),linear-gradient(160deg,#f9e6f0,#c3d4bd 52%,#f4dce8)}
+body:before{mix-blend-mode:normal!important}
+body:after{display:none!important}
+.compose-content{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* 2. Касания: мгновенный отклик, без серой вспышки и без задержки двойного тапа */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+a,button,summary,label,select,input,textarea,[data-tab],[data-act]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{opacity:.65}
+.couple-code{cursor:pointer}
+
+/* кнопка поддаётся под пальцем и пружинит обратно */
+button,summary,.acts a,.collection-strip button,.avatar-option,.couple-code{
+  transition:scale .36s var(--fly-bounce),translate .36s var(--fly-bounce),filter .2s ease,opacity .15s ease,box-shadow .2s ease}
+button:active,.acts a:active,.avatar-option:active{scale:.95;transition-duration:.08s,.08s,.2s,.15s,.2s}
+.compose>summary:active,.settings-disclosure>summary:active,button.wide:active{scale:.985;transition-duration:.08s,.08s,.2s,.15s,.2s}
+.couple-code:active{scale:.94}
+
+/* наведение мышью — только там, где есть мышь */
+@media (hover:hover) and (pointer:fine){
+  button:hover{scale:1.025}
+  .top-tabs button:hover,.seg button:hover,.acts button:hover,.acts a:hover,button.ghost:hover,.browser-arrows button:hover,.astro-tabs button:hover{scale:1.05;translate:0 -1px}
+  .collection-strip button:hover{scale:1.04;translate:0 -3px}
+  .compose>summary:hover,.settings-disclosure>summary:hover,.profile-edit-tools button:hover,.profile-actions button:hover{scale:1.008;translate:0 -1px}
+  button:hover:active,.acts a:hover:active{scale:.96;translate:0 0}
+  .couple-code:hover{scale:1.06}
+  .wcard,.diary-entry,.watch-card,.idea-card,.astro-card,.pf{transition:translate .5s var(--fly-soft)}
+  .wcard:hover,.diary-entry:hover,.watch-card:hover,.idea-card:hover{translate:0 -4px}
+  .astro-card:hover,.pf:hover{translate:0 -2px}
+  .avatar-option:hover{scale:1.06}
+  .brand-link{transition:scale .5s var(--fly-bounce),rotate .5s var(--fly-bounce)}
+  .masthead:hover .brand-link{scale:1.12;rotate:-6deg}
+}
+
+/* 3. Декор не перехватывает нажатия (наклейка на карточке желания закрывала кнопку «удалить») */
+.scene-art,.scene-cabinet,.wcard:after,.diary-entry:after,.watch-card:after,.idea-card:after,.retro-controls,.profile-mini{pointer-events:none}
+.wcard .acts,.diary-entry .acts,.watch-card .acts,.idea-card .acts{position:relative;z-index:2}
+
+/* 4. Переходы между разделами: блоки выезжают со стороны, куда вы идёте */
+@keyframes fly-in-up{from{opacity:0;translate:0 16px}}
+@keyframes fly-in-fwd{from{opacity:0;translate:26px 0}}
+@keyframes fly-in-back{from{opacity:0;translate:-26px 0}}
+@keyframes fly-sticker{from{opacity:0;scale:.8;translate:0 -12px}}
+@keyframes fly-pop{0%{scale:.92}55%{scale:1.05}}
+@keyframes fly-new{from{opacity:0;scale:.9;translate:0 -14px}}
+@keyframes fly-leave{to{opacity:0;scale:.9}}
+@keyframes fly-open{from{opacity:0;scale:.985;translate:0 -10px}}
+@keyframes fly-tick{45%{scale:1.03}}
+@keyframes fly-grow{0%{scale:.84;opacity:.35}55%{scale:1.07;opacity:1}}
+@keyframes fly-window{from{opacity:0;scale:.94;translate:0 18px}}
+
+#app [data-fly-enter]{animation:fly-in-up .5s var(--fly-spring) backwards}
+#app [data-fly-enter="1"]{animation-delay:45ms}#app [data-fly-enter="2"]{animation-delay:90ms}#app [data-fly-enter="3"]{animation-delay:135ms}#app [data-fly-enter="4"]{animation-delay:180ms}#app [data-fly-enter="5"]{animation-delay:225ms}#app [data-fly-enter="6"]{animation-delay:270ms}#app [data-fly-enter="7"]{animation-delay:315ms}#app [data-fly-enter="8"]{animation-delay:360ms}#app [data-fly-enter="9"]{animation-delay:405ms}
+#app[data-fly-dir="fwd"] [data-fly-enter]{animation-name:fly-in-fwd}
+#app[data-fly-dir="back"] [data-fly-enter]{animation-name:fly-in-back}
+#app [data-fly-pop]{animation:fly-sticker .6s var(--fly-bounce) backwards;animation-delay:70ms}
+#app [data-fly-pop="1"]{animation-delay:130ms}#app [data-fly-pop="2"]{animation-delay:190ms}#app [data-fly-pop="3"]{animation-delay:250ms}#app [data-fly-pop="4"]{animation-delay:310ms}#app [data-fly-pop="5"]{animation-delay:370ms}#app [data-fly-pop="6"]{animation-delay:430ms}#app [data-fly-pop="7"]{animation-delay:490ms}
+#app [data-fly-new]{animation:fly-new .5s var(--fly-bounce) backwards}
+#app [data-fly-leave]{animation:fly-leave .2s ease-in forwards;pointer-events:none}
+#app [data-fly-tick]{animation:fly-tick .42s var(--fly-soft)}
+#app [data-fly-grow]{animation:fly-grow .8s var(--fly-bounce)}
+.top-tabs button.on,.seg button.on,.astro-tabs button.on{animation:fly-pop .4s var(--fly-soft)}
+
+/* раскрытие «добавить…» и других сворачиваемых блоков */
+details[open]>.compose-content,details.settings-disclosure[open]>form,details.pins[open]>.collage-all,details.desc[open]>.full{animation:fly-open .38s var(--fly-spring) backwards;transform-origin:50% 0}
+.compose>summary:after{transition:rotate .4s var(--fly-bounce)}
+.compose[open]>summary:after{rotate:180deg}
+/* звёздный архив: мягко появляются только первые блоки ответа (длинный текст целиком анимировать тяжело) */
+#astroOut .astro-hero,#astroOut>.astro-card:nth-child(-n+4),#astroOut>section>.astro-card:nth-child(-n+4),#astroOut>section>.planet-table{animation:fly-in-up .45s var(--fly-spring) backwards}
+#astroOut>.astro-card:nth-child(2),#astroOut>section>:nth-child(2){animation-delay:50ms}
+#astroOut>.astro-card:nth-child(3),#astroOut>section>:nth-child(3){animation-delay:100ms}
+#astroOut>.astro-card:nth-child(4),#astroOut>section>:nth-child(4){animation-delay:150ms}
+
+/* экран входа, окно пары и окно загрузки появляются мягко */
+.auth-form,.pair-layout .card,.boot-window{animation:fly-window .55s var(--fly-spring) backwards}
+.auth-story>*{animation:fly-in-up .6s var(--fly-spring) backwards}
+.auth-story>*:nth-child(2){animation-delay:70ms}
+.auth-story>*:nth-child(3){animation-delay:140ms}
+.auth-story>*:nth-child(n+4){animation-delay:200ms}
+.auth-form{animation-delay:120ms}
+form[data-key^="auth-"]{animation:fly-in-up .35s var(--fly-spring) backwards}
+
+[data-key^="tmp-"]{opacity:.72}
+form[data-fly-busy]{pointer-events:none}
+
+/* 5. Живые мелочи: несколько маленьких деталей едва заметно двигаются, пока они на экране */
+@keyframes fly-bob{50%{translate:0 -5px}}
+@keyframes fly-bob-s{50%{translate:0 -3px}}
+@keyframes fly-sway{0%,100%{rotate:-1.6deg}50%{rotate:1.6deg}}
+@keyframes fly-beat{0%,24%,100%{scale:1}8%{scale:1.16}16%{scale:1.04}}
+[data-fly-live] .pixel-sprite{animation:fly-bob 5.4s ease-in-out infinite}
+[data-fly-live] .cab-stamp{animation:fly-sway 7.5s ease-in-out infinite}
+[data-fly-live] .pixel-badge{animation:fly-bob-s 6.2s ease-in-out -2s infinite}
+[data-fly-live] .paper-note{animation:fly-bob-s 8s ease-in-out -3s infinite}
+[data-fly-live] .garden-lily-sprite{animation:fly-bob-s 4.8s ease-in-out infinite}
+[data-fly-live] .brand-link{animation:fly-beat 5.5s ease-in-out 1.5s infinite}
+
+/* 6. Фото: мягкое появление вместо мигания */
+.gallery img,.wimg img,.collage img,.collage-all img,.idea-photo,.keep-item img{opacity:0;transition:opacity .35s var(--fly-soft)}
+.gallery img[data-fly-loaded],.wimg img[data-fly-loaded],.collage img[data-fly-loaded],.collage-all img[data-fly-loaded],.idea-photo[data-fly-loaded],.keep-item img[data-fly-loaded]{opacity:1}
+
+/* 7. Сообщения: всплывают снизу пружинкой */
+#toast{bottom:calc(24px + env(safe-area-inset-bottom,0px));opacity:0;translate:0 18px;scale:.94;transition:opacity .25s ease-out,translate .45s var(--fly-bounce),scale .45s var(--fly-bounce)}
+#toast[data-fly-show]{opacity:1;translate:0 0;scale:1}
+#toast[data-fly-hide]{transition:opacity .2s ease-in,translate .25s ease-in,scale .25s ease-in}
+@media(max-width:600px){#toast{left:14px;right:14px;max-width:none;text-align:center}}
+
+/* 8. Режим приложения на экране «Домой» */
+@media(display-mode:standalone){
+  body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  input,textarea,select,.entry,.wname,.title,.big-note,.note-big,.movie-description,.couple-code,.wish-note,.astro-card,p{-webkit-user-select:text;user-select:text}
+}
+
+/* 9. Окно входа: кнопки ▫ × у правого края заголовка */
+.auth-form:before{content:'♡  interlinked.exe'!important}
+.auth-ctl{position:absolute;top:0;right:0;padding:8px 12px;color:#fff;font:12px Tahoma,sans-serif;letter-spacing:.35em;line-height:normal;pointer-events:none}
+
+/* 10. Звёздный архив: воздух между блоками текста */
+.astro-card p+h4{margin-top:13px}
+.astro-card p i{color:#886775}
+
+/* Если в настройках телефона включено «Уменьшение движения» — всё стоит на месте */
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation:none!important;transition:none!important}
+  .gallery img,.wimg img,.collage img,.collage-all img,.idea-photo,.keep-item img{opacity:1}
+  #toast{translate:0 0;scale:1}
+}

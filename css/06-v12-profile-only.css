@@ -1,0 +1,18 @@
+
+main[data-section="profile"] {--profile-calendar:url("../assets/graphics/profile-calendar.webp")}
+main[data-section="profile"] .scene-cabinet .pixel-sprite,
+main[data-section="profile"] .profile-window:nth-child(2) .profile-mini {
+ background-image:var(--profile-calendar)!important;opacity:1!important;mix-blend-mode:normal!important;filter:none!important;image-rendering:pixelated;z-index:8;
+}
+main[data-section="profile"] .profile-window:nth-child(2) .profile-mini{bottom:-19px;right:1px;pointer-events:none}
+.profile-saved .identity-window:has(.profile-avatar-stand){z-index:5;overflow:visible!important}
+.profile-saved .identity-window:has(.profile-avatar-stand)>.save-body{padding-bottom:60px}
+.profile-saved .identity-window .profile-avatar-stand{position:absolute!important;top:auto!important;bottom:-40px!important;right:9px!important;left:auto!important;margin:0!important;display:block;width:106px!important;max-width:36%!important;height:auto;aspect-ratio:1;z-index:10!important;pointer-events:none;opacity:1!important;transform:rotate(3deg)}
+.profile-saved .identity-window .profile-avatar-stand img{display:block;object-fit:contain;width:100%;height:100%;image-rendering:pixelated;opacity:1!important;filter:none!important}
+.profile-saved .identity-window .profile-avatar-stand:before{display:none!important}
+.profile-saved-grid:has(.profile-avatar-stand) .media-window>.save-title{padding-right:108px}
+@media(max-width:700px){
+ .profile-saved .identity-window .profile-avatar-stand{width:100px!important;right:8px!important;bottom:-38px!important;transform:rotate(3deg)}
+ .profile-saved-grid:has(.profile-avatar-stand) .note-window>.save-title{padding-right:108px}
+ .profile-saved-grid:has(.profile-avatar-stand) .media-window>.save-title{padding-right:9px}
+}
